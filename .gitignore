@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ARS orchestrator runtime bookkeeping (write-scope marker, etc.)
+.ars/

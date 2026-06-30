@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "_about": "Reference table for the ARS Cursor write-scope guard and orchestrator. Cursor's preToolUse payload does not carry a dispatched subagent's identity, so per-agent fencing is driven by an active-scope MARKER (<ws>/.ars/active_scope.json) that the orchestrator writes before each phase. This file maps each single-phase (Bucket A) agent name to its allowed_write_globs so the orchestrator can compose the marker. The guard itself only reads the marker + the infra globs below; it does not read this agents table at runtime.",
+  "_derived_from": "Upstream scripts/ars_phase_scope_manifest.json (academic-research-skills). Globs are workspace-root-anchored: an agent may write only into its own phase<N>_*/ directory.",
+  "infra_protected": {
+    "adapter_root_globs": ["SKILL.md", "cursor/**"],
+    "workspace_globs": [".cursor/hooks/*.py", ".cursor/hooks/*.sh", ".cursor/hooks.json", ".cursor/rules/ars-routing.mdc"],
+    "_note": "Always denied for any actor. The .ars/ bookkeeping dir is intentionally NOT protected so the orchestrator can set/clear the marker."
+  },
+  "marker_contract": {
+    "path": ".ars/active_scope.json",
+    "shape": {"allowed_write_globs": ["phase4_*/**", "phase6_*/**"], "label": "academic-paper phase4 draft_writer"},
+    "_note": "Present => phase fence active (structured writes must match allowed_write_globs, except under .ars/). Absent => fence off (normal main-session work)."
+  },
+  "agents": {
+    "research_question_agent":        { "skill": "deep-research",           "phase": "1",  "allowed_write_globs": ["phase1_*/**"] },
+    "research_architect_agent":       { "skill": "deep-research",           "phase": "1",  "allowed_write_globs": ["phase1_*/**"] },
+    "bibliography_agent":             { "skill": "deep-research",           "phase": "2",  "allowed_write_globs": ["phase2_*/**"] },
+    "source_verification_agent":      { "skill": "deep-research",           "phase": "2",  "allowed_write_globs": ["phase2_*/**"] },
+    "timeline_extraction_agent":      { "skill": "deep-research",           "phase": "2",  "allowed_write_globs": ["phase2_*/**"] },
+    "synthesis_agent":                { "skill": "deep-research",           "phase": "3",  "allowed_write_globs": ["phase3_*/**"] },
+    "editor_in_chief_agent":          { "skill": "deep-research",           "phase": "5",  "allowed_write_globs": ["phase5_*/**"] },
+    "ethics_review_agent":            { "skill": "deep-research",           "phase": "5",  "allowed_write_globs": ["phase5_*/**"] },
+    "risk_of_bias_agent":             { "skill": "deep-research",           "phase": "SR2", "allowed_write_globs": ["phase2_*/**"] },
+    "meta_analysis_agent":            { "skill": "deep-research",           "phase": "SR3", "allowed_write_globs": ["phase3_*/**"] },
+    "literature_strategist_agent":    { "skill": "academic-paper",          "phase": "1",  "allowed_write_globs": ["phase1_*/**"] },
+    "structure_architect_agent":      { "skill": "academic-paper",          "phase": "2",  "allowed_write_globs": ["phase2_*/**"] },
+    "draft_writer_agent":             { "skill": "academic-paper",          "phase": "4|6", "allowed_write_globs": ["phase4_*/**", "phase6_*/**"], "_note": "Dual-phase: drafting (4) or revision (6) per invocation." },
+    "citation_compliance_agent":      { "skill": "academic-paper",          "phase": "5a", "allowed_write_globs": ["phase5_*/**"] },
+    "abstract_bilingual_agent":       { "skill": "academic-paper",          "phase": "5b", "allowed_write_globs": ["phase5_*/**"] },
+    "peer_reviewer_agent":            { "skill": "academic-paper",          "phase": "6",  "allowed_write_globs": ["phase6_*/**"] },
+    "formatter_agent":                { "skill": "academic-paper",          "phase": "7",  "allowed_write_globs": ["phase7_*/**"] },
+    "eic_agent":                      { "skill": "academic-paper-reviewer", "phase": "1",  "allowed_write_globs": ["phase1_*/**"] },
+    "methodology_reviewer_agent":     { "skill": "academic-paper-reviewer", "phase": "1",  "allowed_write_globs": ["phase1_*/**"] },
+    "domain_reviewer_agent":          { "skill": "academic-paper-reviewer", "phase": "1",  "allowed_write_globs": ["phase1_*/**"] },
+    "perspective_reviewer_agent":     { "skill": "academic-paper-reviewer", "phase": "1",  "allowed_write_globs": ["phase1_*/**"] },
+    "devils_advocate_reviewer_agent": { "skill": "academic-paper-reviewer", "phase": "1",  "allowed_write_globs": ["phase1_*/**"] },
+    "editorial_synthesizer_agent":    { "skill": "academic-paper-reviewer", "phase": "2",  "allowed_write_globs": ["phase2_*/**"] }
+  }
+}

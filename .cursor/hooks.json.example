@@ -1,0 +1,17 @@
+{
+  "_comment": "Reference copy. .cursor/hooks.json (active) ships with both hooks enabled. Remove an entry here to disable it, then copy over .cursor/hooks.json.",
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": ".cursor/hooks/ars-session-announce.sh"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "python3 .cursor/hooks/ars_write_scope_guard.py",
+        "matcher": "Write|StrReplace|Edit|MultiEdit|Delete|EditNotebook"
+      }
+    ]
+  }
+}

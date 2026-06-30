@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "adapter": {
+    "name": "academic-research-suite-cursor",
+    "package": "academic-research-suite",
+    "profile": "inline-default",
+    "agent_team_profile": {
+      "status": "available",
+      "agent_team_default": false,
+      "enabled_when": [
+        "Per request: the user asks for delegation / parallel agents / subagents / a full pipeline run (highest priority, either direction).",
+        "Persistent (works in the Cursor app, no env var): set agent_team_default=true in this file.",
+        "CLI only: env ARS_CURSOR_AGENT_TEAM=1."
+      ],
+      "contract": "cursor/orchestration.md",
+      "note": "Named subagent dispatch onto Cursor's Task tool, with a write-scope marker (.ars/active_scope.json) read by the preToolUse guard. Inline role-prompt execution remains the default. The Cursor app cannot set env vars for the agent, so use agent_team_default or just ask in the message."
+    },
+    "fallback_when_disabled": "Use the root SKILL.md router and run ARS agent prompts inline in the current Cursor conversation."
+  },
+  "model_map": {
+    "_about": "Concrete Cursor models for the upstream model hints. Applied ONLY when dispatching Task subagents in agent-team mode (Task supports a per-subagent model). In inline mode the active model is used and the hint stays advisory. The user may always override.",
+    "opus": "claude-opus-4-8-thinking-high",
+    "sonnet": "composer-2.5",
+    "default": "active-model"
+  },
+  "paths": {
+    "root_skill": ".cursor/skills/academic-research-suite/SKILL.md",
+    "vendored_root": ".cursor/skills/academic-research-suite/ars",
+    "adapter_root": ".cursor/skills/academic-research-suite/cursor",
+    "orchestration": ".cursor/skills/academic-research-suite/cursor/orchestration.md",
+    "commands_dir": ".cursor/commands",
+    "rules_file": ".cursor/rules/ars-routing.mdc",
+    "hooks": ".cursor/hooks.json",
+    "write_scope_guard": ".cursor/hooks/ars_write_scope_guard.py",
+    "phase_scope_manifest": ".cursor/hooks/phase_scope_manifest.json",
+    "scope_marker": ".ars/active_scope.json"
+  },
+  "commands": [
+    {"aliases": ["/ars-plan", "ars-plan"], "recipe": "ars/commands/ars-plan.md", "workflow": "academic-paper", "mode": "plan"},
+    {"aliases": ["/ars-outline", "ars-outline"], "recipe": "ars/commands/ars-outline.md", "workflow": "academic-paper", "mode": "outline-only"},
+    {"aliases": ["/ars-abstract", "ars-abstract"], "recipe": "ars/commands/ars-abstract.md", "workflow": "academic-paper", "mode": "abstract-only"},
+    {"aliases": ["/ars-lit-review", "ars-lit-review"], "recipe": "ars/commands/ars-lit-review.md", "workflow": "academic-paper", "mode": "lit-review"},
+    {"aliases": ["/ars-3w", "ars-3w"], "recipe": "ars/commands/ars-3w.md", "workflow": "deep-research", "mode": "three-way-scan"},
+    {"aliases": ["/ars-citation-check", "ars-citation-check"], "recipe": "ars/commands/ars-citation-check.md", "workflow": "academic-paper", "mode": "citation-check"},
+    {"aliases": ["/ars-disclosure", "ars-disclosure"], "recipe": "ars/commands/ars-disclosure.md", "workflow": "academic-paper", "mode": "disclosure"},
+    {"aliases": ["/ars-format-convert", "ars-format-convert"], "recipe": "ars/commands/ars-format-convert.md", "workflow": "academic-paper", "mode": "format-convert"},
+    {"aliases": ["/ars-revision-coach", "ars-revision-coach"], "recipe": "ars/commands/ars-revision-coach.md", "workflow": "academic-paper", "mode": "revision-coach"},
+    {"aliases": ["/ars-revision", "ars-revision"], "recipe": "ars/commands/ars-revision.md", "workflow": "academic-paper", "mode": "revision"},
+    {"aliases": ["/ars-rebuttal-audit", "ars-rebuttal-audit"], "recipe": "ars/commands/ars-rebuttal-audit.md", "workflow": "academic-paper", "mode": "rebuttal-audit"},
+    {"aliases": ["/ars-full", "ars-full"], "recipe": "ars/commands/ars-full.md", "workflow": "academic-pipeline", "mode": "pipeline"},
+    {"aliases": ["/ars-reviewer", "ars-reviewer"], "recipe": "ars/commands/ars-reviewer.md", "workflow": "academic-paper-reviewer", "mode": "full"},
+    {"aliases": ["/ars-mark-read", "ars-mark-read"], "recipe": "ars/commands/ars-mark-read.md", "workflow": "academic-pipeline", "mode": "mark-read"},
+    {"aliases": ["/ars-unmark-read", "ars-unmark-read"], "recipe": "ars/commands/ars-unmark-read.md", "workflow": "academic-pipeline", "mode": "unmark-read"},
+    {"aliases": ["/ars-cache-invalidate", "ars-cache-invalidate"], "recipe": "ars/commands/ars-cache-invalidate.md", "workflow": "academic-pipeline", "mode": "cache-invalidate"}
+  ],
+  "workflows": {
+    "deep-research": {
+      "workflow_path": "ars/deep-research/WORKFLOW.md",
+      "modes": ["full", "quick", "socratic", "review", "lit-review", "three-way-scan", "fact-check", "systematic-review"],
+      "agent_template": "cursor/agents/deep-research-team.md"
+    },
+    "academic-paper": {
+      "workflow_path": "ars/academic-paper/WORKFLOW.md",
+      "modes": ["full", "plan", "outline-only", "revision", "revision-coach", "abstract-only", "lit-review", "format-convert", "citation-check", "disclosure", "rebuttal-audit"],
+      "agent_template": "cursor/agents/academic-paper-team.md"
+    },
+    "academic-paper-reviewer": {
+      "workflow_path": "ars/academic-paper-reviewer/WORKFLOW.md",
+      "modes": ["full", "re-review", "quick", "methodology-focus", "guided", "calibration"],
+      "agent_template": "cursor/agents/paper-reviewer-panel.md",
+      "independent_before_synthesis": true
+    },
+    "academic-pipeline": {
+      "workflow_path": "ars/academic-pipeline/WORKFLOW.md",
+      "modes": ["pipeline", "resume_from_passport"],
+      "agent_template": "cursor/agents/academic-pipeline-orchestrator.md"
+    },
+    "experiment-agent": {
+      "workflow_path": "ars/experiment-agent/WORKFLOW.md",
+      "modes": ["study-protocol", "code-experiment", "statistical-interpretation", "reproducibility"],
+      "agent_template": "cursor/agents/experiment-team.md"
+    }
+  },
+  "known_degradations": [
+    "Cursor does not provide a plugin marketplace install/update lifecycle.",
+    "Per-agent write fencing is marker-driven (orchestrator-maintained .ars/active_scope.json), not payload-driven: Cursor's preToolUse payload does not identify the dispatched subagent. Wholesale Bash/Shell denial for fenced agents is therefore not enforced by the guard; rely on Cursor's Shell approval gate.",
+    "Upstream model hints map to concrete Cursor models in agent-team mode (opus -> claude-opus-4-8-thinking-high, sonnet -> composer-2.5); in inline mode the active model is used and the hint stays advisory.",
+    "External cross-model reviewers require explicit API configuration and are not silently simulated.",
+    "Cursor subagents do not nest; the upstream multi-level dispatch tree is flattened to root-orchestrator -> one Task per agent."
+  ]
+}

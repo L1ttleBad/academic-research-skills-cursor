@@ -1,0 +1,36 @@
+{
+  "name": "academic-research-skills-cursor",
+  "adapter_version": "0.2.0",
+  "license": "CC-BY-NC-4.0",
+  "description": "Cursor-native adapter for the Academic Research Skills (ARS) suite: deep research, paper writing, manuscript review, research-to-paper pipeline, and experiment planning.",
+  "upstream": {
+    "name": "academic-research-skills",
+    "repository": "https://github.com/Imbad0202/academic-research-skills",
+    "vendored_into": ".cursor/skills/academic-research-suite/ars",
+    "vendored_via": "academic-research-skills-codex",
+    "vendored_via_repository": "https://github.com/Imbad0202/academic-research-skills-codex",
+    "vendored_codex_ref": "36cc610fca8e3935904c6c175e3a0a05c7d9b8c6",
+    "note": "Content is vendored from the Codex distribution's already-prepared ars/ tree (pinned commit, per-workflow SKILL.md renamed to WORKFLOW.md, Claude-Code packaging stripped, experiment-agent workflow included). Run scripts/vendor_ars.sh to (re)populate; it records the provenance commit here."
+  },
+  "cursor_surfaces": {
+    "skill_root": ".cursor/skills/academic-research-suite/SKILL.md",
+    "adapter_root": ".cursor/skills/academic-research-suite/cursor",
+    "orchestration": ".cursor/skills/academic-research-suite/cursor/orchestration.md",
+    "agent_templates": ".cursor/skills/academic-research-suite/cursor/agents",
+    "commands": ".cursor/commands",
+    "rules": ".cursor/rules/ars-routing.mdc",
+    "hooks": ".cursor/hooks.json",
+    "write_scope_guard": ".cursor/hooks/ars_write_scope_guard.py",
+    "phase_scope_manifest": ".cursor/hooks/phase_scope_manifest.json"
+  },
+  "included_paths_required_after_vendor": [
+    "ars/deep-research/WORKFLOW.md",
+    "ars/academic-paper/WORKFLOW.md",
+    "ars/academic-paper-reviewer/WORKFLOW.md",
+    "ars/academic-pipeline/WORKFLOW.md",
+    "ars/experiment-agent/WORKFLOW.md",
+    "ars/shared/handoff_schemas.md",
+    "ars/commands",
+    "ars/scripts"
+  ]
+}
